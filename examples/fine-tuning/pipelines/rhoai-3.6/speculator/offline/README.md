@@ -103,7 +103,12 @@ The following example uses Qwen3-0.6B and assumes the verifier was already cache
 
 Everything else can keep its default for a first run. Note there is no model download and no managed-sidecar configuration in this mode — the external endpoint's resources are your responsibility.
 
-Paths must stay aligned within the run: extraction writes to `p10_output_dir` / `p11_hidden_states_path`, training reads from `p12_training_data_path` / `p11_hidden_states_path`. Defaults line up (`speculator-output` and `speculator-output/hidden_states`); if you change `p10_output_dir`, update `p12_training_data_path` and `p11_hidden_states_path` to match.
+Paths must stay aligned within the run — extraction's outputs are training's inputs:
+
+- Extraction writes to `p10_output_dir` and `p11_hidden_states_path`.
+- Training reads from `p12_training_data_path` and `p11_hidden_states_path`.
+- The defaults line up out of the box (`speculator-output` and `speculator-output/hidden_states`).
+- If you change `p10_output_dir`, update `p12_training_data_path` and `p11_hidden_states_path` to match.
 
 The Dashboard's **Parameters** step shows each field's description below its input:
 

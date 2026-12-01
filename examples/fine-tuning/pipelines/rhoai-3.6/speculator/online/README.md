@@ -104,7 +104,7 @@ While the Trainer job runs, the project contains **one TrainJob with two GPU con
 oc get trainjobs,pods -n <project-namespace>
 ```
 
-The training node is the longest and starts quietly: the sidecar takes minutes to load the verifier into GPU before extraction and training begin — a pod in `Running` state with no training log output yet is normal during that window. For the 16-sample Qwen3-0.6B example, expect ~15–45 minutes for that node, then ~15–30 minutes evaluation, then registration and serving.
+The training node takes the longest and produces no output at first: the sidecar loads the verifier into GPU before extraction and training begin — a pod in `Running` state with no training log output yet is normal during that window. Training is followed by evaluation, then registration and serving.
 
 ![Completed online run graph](../images/speculator-online-run.png)
 
