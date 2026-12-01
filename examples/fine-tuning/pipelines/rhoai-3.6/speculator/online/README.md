@@ -98,11 +98,7 @@ And one expectation to set about the evaluation stage's runtime:
 
 Click **Create run**, then open it from **Pipelines → Runs**. The graph shows the optional model-download task, then the defining node — a single Trainer job that does extraction and training together — followed by evaluate, register (skipped entirely when `p43_model_registry_address` is empty), and serve. A failure at any node stops everything after it, and that node's logs are where to look.
 
-While the Trainer job runs, the project contains **one TrainJob with two GPU containers**: the training worker and the vLLM sidecar. You can watch it with:
-
-```bash
-oc get trainjobs,pods -n <project-namespace>
-```
+While the Trainer job runs, the project contains **one TrainJob with two GPU containers**: the training worker and the vLLM sidecar. Watch its progress in the pipeline UI — the run graph and the training node's logs show both as the run advances.
 
 The training node takes the longest and produces no output at first: the sidecar loads the verifier into GPU before extraction and training begin — a pod in `Running` state with no training log output yet is normal during that window. Training is followed by evaluation, then registration and serving.
 
