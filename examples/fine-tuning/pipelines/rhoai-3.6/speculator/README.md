@@ -46,7 +46,7 @@ There are four pipelines, one per training mode. Each is a separate pipeline def
 | [Online](online/) | `ONLINE` | Single Trainer job: a managed vLLM sidecar extracts hidden states on the fly while the draft trains. Simplest one-run path. |
 | [Offline](offline/) | `OFFLINE` | Extraction via an external (user-managed) vLLM endpoint, then training — all in one run. For when you already run your own vLLM. |
 
-Every pipeline that trains also **evaluates** the draft with GuideLLM (acceptance metrics), optionally **registers** it to the Kubeflow Model Registry (mandatory in train-only), and **serves** it with a KServe speculative-decoding endpoint.
+Except for the extraction (data-only) pipeline, every pipeline also **evaluates** the draft with GuideLLM (acceptance metrics), optionally **registers** it to the Kubeflow Model Registry (mandatory in train-only), and **serves** it with a KServe speculative-decoding endpoint.
 
 ![The five pipeline components: extraction, training, evaluation, model registry, and serving](images/speculator-architecture.png)
 
