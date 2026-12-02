@@ -1,0 +1,27 @@
+apiVersion: feast.dev/v1
+kind: FeatureStore
+metadata:
+  name: demo
+  namespace: feature-store-demo
+  labels:
+    feature-store-ui: enabled
+spec:
+  feastProject: demo
+  feastProjectDir:
+    init:
+      template: local
+  authz:
+    kubernetes: {}
+  services:
+    runFeastApplyOnInit: true
+    registry:
+      local:
+        server:
+          grpc: true
+          restAPI: true
+    onlineStore:
+      server:
+        metrics: true
+    offlineStore:
+      server:
+        logLevel: info
