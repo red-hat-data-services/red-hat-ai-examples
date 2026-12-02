@@ -45,6 +45,7 @@ VALID_RHOAI_COMPONENTS = {
     "model-serving",
     "kserve",
     "data-registry",
+    "feature-store",
 }
 
 

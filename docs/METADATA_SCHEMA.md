@@ -141,6 +141,7 @@ All metadata files MUST include:
 - `model-serving` - Model serving infrastructure
 - `kserve` - KServe model serving
 - `data-registry` - Data Registry metadata catalog
+- `feature-store` - Feature Store (Feast)
 
 ---
 
