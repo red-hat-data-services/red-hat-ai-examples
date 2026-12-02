@@ -22,7 +22,7 @@ You run the notebook
 [Track_Features_With_MLflow.ipynb](Track_Features_With_MLflow.ipynb) and then
 look at the result in the RHOAI dashboard. In the dashboard, the MLflow
 *workspace* is the OpenShift project (`feature-store-demo`) and the MLflow
-*experiment* is the Feast project (`driver_ranking`).
+*experiment* is the Feast project (`demo`).
 
 Feast records features only when a run is active. Reading features outside a
 run works as before and records nothing.
@@ -86,6 +86,8 @@ production, use PostgreSQL and S3-compatible storage.
 
 ### 2. Turn on MLflow in the feature store
 
+The dashboard wizard from Step 2 has no MLflow settings, so use `oc` for this
+change, even if you created the feature store in the dashboard.
 [feature-store.yaml](feature-store.yaml) is the file from Step 2 with one
 section added:
 
@@ -112,6 +114,10 @@ oc wait featurestore/demo -n feature-store-demo \
 oc rollout status deployment/feast-demo -n feature-store-demo --timeout=10m
 ```
 
+If you created the feature store in the dashboard, `oc apply` warns that an
+annotation is missing. It adds the annotation by itself, so you can ignore the
+warning.
+
 The pod restarts, which clears the demo online store. Load the values again. A
 job name can be used only once, so choose a new one if this name exists:
 
@@ -126,7 +132,7 @@ two. You do not need to restart the workbench. To check it:
 
 ```bash
 oc exec -n feature-store-demo feast-workbench-0 -c feast-workbench -- \
-  grep -A 6 '^mlflow:' /opt/app-root/src/feast-config/driver_ranking
+  grep -A 6 '^mlflow:' /opt/app-root/src/feast-config/demo
 ```
 
 ### 3. Run the notebook
@@ -156,14 +162,15 @@ Then look at the same records in the dashboard. The red outlines in the
 screenshots show where to click and what to look for.
 
 1. Open **Develop & train → Experiments**, select the project **Feature Store
-   Demo**, and click **driver_ranking**.
+   Demo**, and click **demo**. Use the search box if the list is long.
 
-   ![Experiments page with the Experiments menu item, the project selector, and the driver_ranking experiment highlighted](images/experiments.png)
+   ![Experiments page with the Experiments menu item, the project selector, and the demo experiment highlighted](images/experiments.png)
 
 2. The **Runs** list shows the training and the prediction run. The training run
-   is linked to version 1 of `driver_model`. Click **train-driver-model**.
+   is linked to a version of `driver_model`. The version number goes up each time
+   you run the notebook. Click **train-driver-model**.
 
-   ![Runs of the driver_ranking experiment with train-driver-model and the driver_model v1 link highlighted](images/experiment-runs.png)
+   ![Runs of the demo experiment with train-driver-model and the driver_model link highlighted](images/experiment-runs.png)
 
 3. The **Overview** tab shows the **Tags** that Feast added, such as
    `feast.feature_service` and `feast.feature_views`.
@@ -175,15 +182,15 @@ screenshots show where to click and what to look for.
 
    ![Artifacts of the train-driver-model run with the Artifacts tab and the two Feast files highlighted](images/train-run-artifacts.png)
 
-5. Go back to **driver_ranking** and click **predict-driver-model**. Its tags
-   name the model, the model version, and the training run.
+5. Go back to **demo** and click **predict-driver-model**. Its tags name the
+   model, the model version, and the training run.
 
    ![Overview of the predict-driver-model run with the feast tags highlighted](images/predict-run-tags.png)
 
-6. Go back to **driver_ranking** and click **Models**. It lists the model, its
-   source run, and the registered model `driver_model`.
+6. Go back to **demo** and click **Models**. It lists the model, its source run,
+   and the registered model `driver_model`.
 
-   ![Models of the driver_ranking experiment with the Models menu item and the driver_model v1 link highlighted](images/experiment-models.png)
+   ![Models of the demo experiment with the Models menu item and the driver_model link highlighted](images/experiment-models.png)
 
 ## Troubleshooting
 

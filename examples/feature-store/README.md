@@ -20,15 +20,15 @@ no external database is needed. Step 1 explains how to choose production
 storage when you are ready.
 
 You can run the guide as a cluster admin or use separate accounts: an **RHOAI
-admin** for Step 1, a **cluster admin** to enable monitoring in Step 4 and to
-create the MLflow server in Step 5, and an **RHOAI user** with project `admin`
-for the rest.
+admin** for Step 1 and for the dashboard option in Step 2, a **cluster admin** to
+enable monitoring in Step 4 and to create the MLflow server in Step 5, and an
+**RHOAI user** with project `admin` for the rest.
 
 ## Prerequisites
 
 - Red Hat OpenShift AI 3.6.
 - An `oc` client matching your OpenShift version, logged in to the cluster.
-- An RHOAI admin account for Step 1.
+- An RHOAI admin account for Step 1 and for the dashboard option in Step 2.
 - For Steps 4 and 5 only: a cluster admin account to enable monitoring for user
   projects and to create the MLflow server. Both change the whole cluster. Read
   the warning in [Step 5](05-track-features-with-mlflow/README.md#1-create-the-mlflow-server-cluster-admin)
@@ -51,15 +51,15 @@ Follow the five steps in order. Steps 4 and 5 are optional:
 | Step | Guide | Outcome | User |
 | --- | --- | --- | --- |
 | 1 | [Configure the Feature Store](01-configure-feature-store/README.md) | Component enabled; storage choices understood | RHOAI admin |
-| 2 | [Set up a feature store](02-set-up-feature-store/README.md) | Feature store running in a project; features visible in the dashboard | RHOAI user (project `admin`) |
+| 2 | [Set up a feature store](02-set-up-feature-store/README.md) | Feature store created in the dashboard or with `oc`; features visible in the dashboard | RHOAI user (project `admin`) for `oc`; RHOAI admin for the dashboard |
 | 3 | [Use the Feature Store API](03-use-feature-store-api/README.md) | Online, historical, and REST feature reads from a workbench | RHOAI user (project `admin`) |
 | 4 | [Monitor the feature store](04-monitor-feature-store/README.md) | Monitoring enabled; Feast metrics queried through Thanos Querier | Cluster admin |
 | 5 | [Track features with MLflow](05-track-features-with-mlflow/README.md) | Training run, model, and features linked in MLflow | Cluster admin, then RHOAI user (project `admin`) |
 
 ## Expected outcomes
 
-- The **Develop & train → Feature store** pages list the `driver_ranking`
-  project with its entity, feature views, and data source.
+- The **Develop & train → Feature store** pages list the `demo` project with its
+  entity, feature views, and data source.
 - A workbench reads the same feature values through the Python SDK and through
   the online feature server REST API.
 - OpenShift monitoring collects the feature server metrics, and a query to the

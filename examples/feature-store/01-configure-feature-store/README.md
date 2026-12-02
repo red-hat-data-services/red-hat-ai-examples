@@ -142,6 +142,19 @@ oc patch odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
   --type=merge -p '{"spec":{"dashboardConfig":{"disableFeatureStore":false}}}'
 ```
 
+### Show the page that creates feature stores
+
+In Step 2 you can create the feature store in the dashboard or with `oc`. The
+dashboard page is off by default. To use it, turn it on:
+
+```bash
+oc patch odhdashboardconfig odh-dashboard-config -n redhat-ods-applications \
+  --type=merge -p '{"spec":{"dashboardConfig":{"featureStoreAdmin":true}}}'
+```
+
+Reload the dashboard. **Settings → Environment setup → Feature stores** is now in
+the menu. Skip this if you use `oc` in Step 2.
+
 ## Verification
 
 Wait until the data components report ready, then check the operator:

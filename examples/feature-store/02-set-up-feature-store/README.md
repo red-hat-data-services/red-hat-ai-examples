@@ -5,7 +5,9 @@
 [Guide index](../README.md)
 
 This step uses an **RHOAI user** with project `admin` permissions. The
-project `admin` role includes permission to create `FeatureStore` resources.
+project `admin` role includes permission to create `FeatureStore` resources with
+`oc`. Creating one in the dashboard also needs an RHOAI admin account; see
+[Create the feature store](#2-create-the-feature-store).
 
 ## Overview
 
@@ -61,22 +63,89 @@ If you use a different project name, change `metadata.namespace` in
 
 ### 2. Create the feature store
 
+Use the dashboard (option A) or `oc` (option B). Both create the same feature
+store.
+
+| | Option A: dashboard | Option B: `oc apply` |
+| --- | --- | --- |
+| Who | An RHOAI admin who also has `admin` on the project | A project `admin` |
+| Needs | The [dashboard page](../01-configure-feature-store/README.md#show-the-page-that-creates-feature-stores) turned on in Step 1 | The file [feature-store.yaml](feature-store.yaml) |
+
+An RHOAI admin is a member of an RHOAI admin group, such as `rhods-admins`. Cluster
+admin is not needed. The dashboard page checks for permission to create
+`FeatureStore` resources in the RHOAI namespace (`redhat-ods-applications`). RHOAI
+admins have it, but a project `admin` does not.
+
+#### Option A: Create it in the dashboard
+
+1. Open **Settings → Environment setup → Feature stores** and click **Create
+   feature store**.
+
+   ![Feature stores page with the Feature stores menu item and the Create feature store button highlighted](images/wizard-feature-stores.png)
+
+2. **Details**: enter the name `demo`, select the project **Feature Store Demo**,
+   set **Source** to **Feast init**, and set **Template** to **local**. Click
+   **Next**.
+
+   ![Details step of the wizard with the Name, Project, Source, and Template fields highlighted](images/wizard-details.png)
+
+   The wizard uses this one name for the `FeatureStore` resource and for the
+   Feast project. The *Existing feature store detected* message appears when the
+   cluster already has another feature store.
+
+3. **Registry**: keep **Local registry**, **REST API**, **gRPC**, and
+   **File-based**. Click **Next**.
+
+   ![Registry step with Local registry, REST API, gRPC, and File-based highlighted](images/wizard-registry.png)
+
+   If **Remote registry** is selected and locked, the cluster already has a
+   feature store with the `feature-store-ui` label. The wizard then shares that
+   store's registry. This guide needs its own registry, so use option B.
+
+4. **Online & offline stores**: open **Online store server configuration** and
+   turn on **Prometheus metrics**, which Step 4 needs. Then turn on **Enable
+   offline store**, which Step 3 needs.
+
+   ![Online store with Online store server configuration, Prometheus metrics, and Enable offline store highlighted](images/wizard-online-store.png)
+
+5. Scroll down, open **Offline store server configuration**, and set **Log
+   level** to **info**. Click **Next**. Do not skip this: the wizard adds an
+   offline server only when one of its server settings is set.
+
+   ![Offline store with Enable offline store, Offline store server configuration, and Log level highlighted](images/wizard-offline-store.png)
+
+6. **Advanced options**: keep **Kubernetes RBAC** and click **Next**.
+
+   ![Advanced options step with Kubernetes RBAC and the Next button highlighted](images/wizard-advanced.png)
+
+7. **Review**: the **YAML preview** shows the resource that the wizard creates.
+   Click **Create feature store**.
+
+   ![Review step with the YAML preview and the Create feature store button highlighted](images/wizard-review.png)
+
+8. Wait until the status is **Ready**. You can then skip
+   [step 3](#3-wait-for-the-feature-store).
+
+   ![Deployment page of the demo feature store with the Ready status and the completed conditions highlighted](images/wizard-ready.png)
+
+#### Option B: Create it with `oc apply`
+
 Review [feature-store.yaml](feature-store.yaml), then apply it:
 
 ```bash
 oc apply -f feature-store.yaml
 ```
 
-The fields used in this example:
+#### The fields used in this example
 
 | Field | Purpose |
 | --- | --- |
 | `metadata.name` | Name of the feature store. Pods and services are named `feast-<name>`, for example `feast-demo-online`. |
 | `metadata.labels[feature-store-ui]` | `enabled` makes the feature store appear in the dashboard and in the workbench form. |
-| `spec.feastProject` | Name of the Feast project inside the store (`driver_ranking`). Workbenches refer to the store by this name. |
+| `spec.feastProject` | Name of the Feast project inside the store (`demo`). Workbenches refer to the store by this name. |
 | `spec.feastProjectDir.init.template` | Creates a starter feature repository with demo data. `local` uses files only. |
 | `spec.authz.kubernetes` | Callers authenticate with their OpenShift token. |
-| `spec.services.runFeastApplyOnInit` | Runs `feast apply` when the pod starts, so the definitions are registered. |
+| `spec.services.runFeastApplyOnInit` | Runs `feast apply` when the pod starts, so the definitions are registered. This is the default, so the wizard does not write it. |
 | `spec.services.registry.local.server` | Starts the registry server. `grpc` is used by the Python SDK; `restAPI` is used by the dashboard. |
 | `spec.services.onlineStore.server` | Starts the online feature server. `metrics: true` turns on the Prometheus metrics used in Step 4. |
 | `spec.services.offlineStore.server` | Starts the offline server, which builds training datasets for remote clients. |
@@ -146,7 +215,7 @@ List the registered feature views from inside the pod:
 
 ```bash
 oc exec -n feature-store-demo deploy/feast-demo -c registry -- \
-  bash -c 'cd /feast-data/driver_ranking/feature_repo && feast feature-views list'
+  bash -c 'cd /feast-data/demo/feature_repo && feast feature-views list'
 ```
 
 If the feature store does not become ready, look at its status and events:
@@ -159,8 +228,8 @@ oc get events -n feature-store-demo --sort-by='.lastTimestamp'
 ## Explore the feature store in the dashboard
 
 Open **Develop & train → Feature store** in the RHOAI dashboard. Every page has
-a **Feature store** selector at the top; choose **driver_ranking**. The red
-outlines in the screenshots show where to click.
+a **Feature store** selector at the top; choose **demo**. The red outlines in the
+screenshots show where to click.
 
 Each part below starts with a short explanation of the term. The example is a
 taxi company that keeps facts about its drivers, so that a model can make
@@ -173,7 +242,7 @@ sources, datasets, features, feature views, and feature services. Most of them
 are explained below. A *dataset* is a saved copy of training data that you can
 use again.
 
-![Feature store overview with the driver_ranking selector and the Metrics tab highlighted](images/overview-metrics.png)
+![Feature store overview with the demo selector and the Metrics tab highlighted](images/overview-metrics.png)
 
 **Lineage** is the family tree of your data. It shows where a piece of
 information came from and who uses it. If a number looks wrong, you follow the
@@ -183,7 +252,7 @@ to see what it affects.
 The **Lineage** tab draws this map: data sources and entities feed feature
 views, and feature views feed feature services.
 
-![Lineage graph of the driver_ranking feature store with the Lineage tab highlighted](images/overview-lineage.png)
+![Lineage graph of the demo feature store with the Lineage tab highlighted](images/overview-lineage.png)
 
 ### Entities
 

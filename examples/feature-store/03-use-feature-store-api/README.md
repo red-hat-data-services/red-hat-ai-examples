@@ -21,9 +21,9 @@ It shows the three ways applications read features:
 
 When you connect a feature store to a workbench, RHOAI mounts its client
 configuration at `/opt/app-root/src/feast-config/<feast project>`. For this
-guide the file is `/opt/app-root/src/feast-config/driver_ranking`. It points
-the Feast SDK at the registry, online, and offline servers from Step 2, and the
-SDK signs every call with the workbench's OpenShift token.
+guide the file is `/opt/app-root/src/feast-config/demo`. It points the Feast SDK
+at the registry, online, and offline servers from Step 2, and the SDK signs every
+call with the workbench's OpenShift token.
 
 > **Note:** The workbench form shows example code with the path
 > `/opt/app-root/config/feast_configs/fs_banking.yaml`. In the tested release,
@@ -58,16 +58,15 @@ The red outlines in the screenshots show where to click.
 
    ![Connected feature stores section with the Select feature stores button highlighted](images/select-feature-stores.png)
 
-4. Select **driver_ranking** (project `feature-store-demo`) and click
-   **Connect**.
+4. Select **demo** (project `feature-store-demo`) and click **Connect**.
 
-   ![Connect feature stores dialog with the driver_ranking row and the Connect button highlighted](images/connect-feature-stores.png)
+   ![Connect feature stores dialog with the demo row and the Connect button highlighted](images/connect-feature-stores.png)
 
-5. Check that **driver_ranking** is listed, then click **Create workbench**.
-   Do not copy the path from the **Example code** box; use the path described
-   in the [overview](#overview).
+5. Check that **demo** is listed, then click **Create workbench**. Do not copy
+   the path from the **Example code** box; use the path described in the
+   [overview](#overview).
 
-   ![Workbench form listing the connected driver_ranking feature store, with the Create workbench button highlighted](images/create-workbench.png)
+   ![Workbench form listing the connected demo feature store, with the Create workbench button highlighted](images/create-workbench.png)
 
 6. Wait until the workbench has started, then click its name to open
    JupyterLab.
@@ -100,9 +99,8 @@ The red outlines in the screenshots show where to click.
 The notebook prints the following results.
 
 Section 2 shows the SDK version, the mounted configuration, and the
-definitions read from the registry: the project `driver_ranking`, the entity
-`driver`, and the feature views `driver_hourly_stats` and
-`driver_hourly_stats_fresh`.
+definitions read from the registry: the project `demo`, the entity `driver`, and
+the feature views `driver_hourly_stats` and `driver_hourly_stats_fresh`.
 
 ![Notebook output with the Feast SDK version, the mounted configuration, and the registry contents highlighted](images/notebook-connect-output.png)
 
@@ -128,8 +126,8 @@ workbenches** now lists `feast-workbench` in `feature-store-demo`:
 
 | Problem | Fix |
 | --- | --- |
-| `FileNotFoundError` for the config file | The feature store is not connected. Edit the workbench, select **driver_ranking** under **Connected feature stores**, and restart it. List the mounted files with `ls /opt/app-root/src/feast-config/`. |
-| `driver_ranking` is not in the **Select feature stores** list | Check that the `FeatureStore` has the label `feature-store-ui: enabled` and is `Ready`. |
+| `FileNotFoundError` for the config file | The feature store is not connected. Edit the workbench, select **demo** under **Connected feature stores**, and restart it. List the mounted files with `ls /opt/app-root/src/feast-config/`. |
+| `demo` is not in the **Select feature stores** list | Check that the `FeatureStore` has the label `feature-store-ui: enabled` and is `Ready`. |
 | Online values are `None` | The feature store pod may have restarted, which clears the demo data. Run the materialization job from [Step 2](../02-set-up-feature-store/README.md#4-load-the-latest-values-into-the-online-store) again with a new job name, such as `feast-demo-materialize-2`. |
 | Errors that mention protobuf, gRPC, or unknown fields | The SDK and server versions differ. Install the server's version and restart the kernel. |
 | The workbench stays in `Starting` | Look at the pod events: `oc get events -n feature-store-demo --sort-by='.lastTimestamp'`. |

@@ -6,7 +6,7 @@ metadata:
   labels:
     feature-store-ui: enabled
 spec:
-  feastProject: driver_ranking
+  feastProject: demo
   feastProjectDir:
     init:
       template: local
@@ -23,4 +23,5 @@ spec:
       server:
         metrics: true
     offlineStore:
-      server: {}
+      server:
+        logLevel: info
